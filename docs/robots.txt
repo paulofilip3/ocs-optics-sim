@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://paulofilip3.github.io/ocs-optics-sim/sitemap.xml

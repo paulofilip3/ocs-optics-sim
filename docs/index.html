@@ -4,7 +4,27 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ocs-optics-sim — Physical-Layer OCS Optical Budget, Fault-Recovery &amp; MILP AI Cluster Simulator</title>
-<meta name="description" content="Open-source physical-layer optical link-budget, Monte Carlo fault-recovery, MILP topology optimization, and 3-year TCO co-simulator for AI datacenter fabrics with Digital Liquid Crystal (DLC) Optical Circuit Switches." />
+<meta name="description" content="Open-source physical-layer optical link-budget, Monte Carlo fault-recovery, MILP optical-budget-constrained topology optimization, and 3-year TCO co-simulator for AI datacenter clusters with Digital Liquid Crystal (DLC) Optical Circuit Switches." />
+<meta name="keywords" content="optical circuit switch, OCS, digital liquid crystal, DLC OCS, AI datacenter networking, photonics, InP EML, silicon photonics, optical link budget, MILP, Flux, DeepSeek MoE, Open Compute Project, Coherent" />
+<link rel="canonical" href="https://paulofilip3.github.io/ocs-optics-sim/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="ocs-optics-sim — Physical-Layer OCS Optical Budget, Monte Carlo &amp; MILP AI Cluster Simulator" />
+<meta property="og:description" content="Quantifying the Lossless-Crossbar Illusion, InP EML pull-through, and 57% 3-year TCO savings for DLC Optical Circuit Switches across 32k-GPU frontier AI clusters." />
+<meta property="og:url" content="https://paulofilip3.github.io/ocs-optics-sim/" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "ocs-optics-sim",
+  "description": "Physical-layer optical link-budget, Monte Carlo fault-recovery, MILP topology optimization, and 3-year TCO co-simulator for AI clusters with Digital Liquid Crystal (DLC) Optical Circuit Switches.",
+  "codeRepository": "https://github.com/paulofilip3/ocs-optics-sim",
+  "url": "https://paulofilip3.github.io/ocs-optics-sim/",
+  "programmingLanguage": "Python",
+  "license": "https://opensource.org/licenses/MIT",
+  "author": { "@type": "Person", "name": "Paulo Filipe", "url": "https://github.com/paulofilip3" }
+}
+</script>
 <style>
   :root {
     --bg: #070b14;
@@ -162,6 +182,21 @@
       <a class="btn" href="data/benchmarks.json" target="_blank" rel="noopener">Download Benchmarks JSON</a>
     </div>
   </header>
+
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="card" style="border-color:rgba(34,211,238,.35);">
+      <h3>Novel Finding 1 · Lossless-Crossbar Illusion</h3>
+      <div style="font-size:13px;color:var(--text);"><strong>16.7–20.0% broken circuits</strong> under <em>Flux</em>-style lossless scheduling on Dense 3D &amp; DeepSeek-V3 MoE traces. Our port-matched MILP hits <strong>0 violations &amp; 96.4–100% throughput</strong>.</div>
+    </div>
+    <div class="card" style="border-color:rgba(52,211,153,.35);">
+      <h3>Novel Finding 2 · InP EML Pull-Through</h3>
+      <div style="font-size:13px;color:var(--text);">3 dB DLC OCS steps optics from SiPh DR8 &rarr; <strong>InP EML 2xFR4</strong>, yet <strong>still cuts 3-yr TCO by 56.6%</strong> and network power by <strong>65.2%</strong> vs. electrical spines.</div>
+    </div>
+    <div class="card" style="border-color:rgba(167,139,250,.35);">
+      <h3>Novel Finding 3 · 0.5% Warm-Spare Optimum</h3>
+      <div style="font-size:13px;color:var(--text);">Erlang-B + Young-Daly Monte Carlo pinpoints a sharp optimum at <strong>0.5% optical warm spares</strong> (<code>93.17%</code> goodput, <strong>+$209.5M</strong> 3-yr net value vs. EPS).</div>
+    </div>
+  </div>
 
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="sim">1. Live Simulator &amp; Link Budget</button>
@@ -350,8 +385,28 @@
         <svg id="svg-milp-cost" class="chart" viewBox="0 0 560 320"></svg>
       </div>
     </div>
+    <div class="card" style="margin-bottom:18px;">
+      <h2>Frontier AI Workload Traces: <em>Flux</em> Lossless vs. Physics-Aware MILP (3.6 dB Mean IL)</h2>
+      <p class="kpi-note">Evaluated across Dense Frontier 3D-Parallel Training, DeepSeek-V3 Skewed MoE Training, and 5T-Param MoE Decode (20 pods, 128 links/trunk, 1.6T-2xFR4 base).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Frontier AI Trace</th>
+              <th class="num">Flux Broken Links</th>
+              <th class="num">Flux No-Upg Thru</th>
+              <th class="num">Flux Hidden Tax</th>
+              <th class="num">Strict MILP (0 Brk)</th>
+              <th class="num">CapEx Saved</th>
+            </tr>
+          </thead>
+          <tbody id="flux-trace-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="card">
-      <h2>Exact MILP Benchmark Table</h2>
+      <h2>Exact MILP Insertion-Loss Sweep Table</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1284,6 +1339,74 @@ ocs-sim --config configs/baseline_cluster.json \
       "physics_hybrid_upgrade_cost_usd": 3584000.0,
       "upgrade_cost_savings_pct": 22.22222222222222
     }
+  ],
+  "flux_trace_benchmarks": [
+    {
+      "trace_id": "dense_3d_train",
+      "trace_label": "Dense Frontier LLM Training (3D Parallel: PP + DP Ring)",
+      "num_pods": 20,
+      "ports_per_pod": 6,
+      "il_mean_db": 3.6,
+      "il_std_db": 0.55,
+      "base_transceiver": "1.6T-2xFR4 (InP EML, 2km SMF)",
+      "upgrade_transceiver": "1.6T-LR8 (InP EML, 10km SMF)",
+      "flux_lossless_demand": 940.0,
+      "flux_total_circuits": 60,
+      "flux_broken_circuits": 12,
+      "flux_broken_rate_pct": 20.0,
+      "flux_effective_throughput_no_upgrade_pct": 80.0,
+      "flux_hidden_upgrade_cost_usd": 1536000.0,
+      "physics_strict_throughput_pct": 100.0,
+      "physics_strict_broken_circuits": 0,
+      "physics_hybrid_throughput_pct": 100.0,
+      "physics_hybrid_upgraded_circuits": 0,
+      "physics_hybrid_upgrade_cost_usd": 0.0,
+      "upgrade_cost_savings_pct": 100.0
+    },
+    {
+      "trace_id": "deepseek_moe_train",
+      "trace_label": "DeepSeek-V3 Scale MoE Training (EP All-to-All + DP Ring)",
+      "num_pods": 20,
+      "ports_per_pod": 6,
+      "il_mean_db": 3.6,
+      "il_std_db": 0.55,
+      "base_transceiver": "1.6T-2xFR4 (InP EML, 2km SMF)",
+      "upgrade_transceiver": "1.6T-LR8 (InP EML, 10km SMF)",
+      "flux_lossless_demand": 861.2474377459673,
+      "flux_total_circuits": 60,
+      "flux_broken_circuits": 10,
+      "flux_broken_rate_pct": 16.666666666666668,
+      "flux_effective_throughput_no_upgrade_pct": 86.56610805134812,
+      "flux_hidden_upgrade_cost_usd": 1280000.0,
+      "physics_strict_throughput_pct": 96.38029605976278,
+      "physics_strict_broken_circuits": 0,
+      "physics_hybrid_throughput_pct": 96.38029605976278,
+      "physics_hybrid_upgraded_circuits": 0,
+      "physics_hybrid_upgrade_cost_usd": 0.0,
+      "upgrade_cost_savings_pct": 100.0
+    },
+    {
+      "trace_id": "moe_5t_decode",
+      "trace_label": "5T-Param MoE Inference Decode (Skewed Expert All-to-All)",
+      "num_pods": 20,
+      "ports_per_pod": 6,
+      "il_mean_db": 3.6,
+      "il_std_db": 0.55,
+      "base_transceiver": "1.6T-2xFR4 (InP EML, 2km SMF)",
+      "upgrade_transceiver": "1.6T-LR8 (InP EML, 10km SMF)",
+      "flux_lossless_demand": 326.90675676102103,
+      "flux_total_circuits": 60,
+      "flux_broken_circuits": 10,
+      "flux_broken_rate_pct": 16.666666666666668,
+      "flux_effective_throughput_no_upgrade_pct": 92.77179887060244,
+      "flux_hidden_upgrade_cost_usd": 1280000.0,
+      "physics_strict_throughput_pct": 99.20795258510445,
+      "physics_strict_broken_circuits": 0,
+      "physics_hybrid_throughput_pct": 99.20795258510445,
+      "physics_hybrid_upgraded_circuits": 0,
+      "physics_hybrid_upgrade_cost_usd": 0.0,
+      "upgrade_cost_savings_pct": 100.0
+    }
   ]
 };</script>
 <script>
@@ -1786,6 +1909,18 @@ ocs-sim --config configs/baseline_cluster.json \
     svg2.appendChild(svgNS('text', { x: pad.l + 15, y: 17, fill: '#e6edf7', 'font-size': 11.5 }, 'Naive Hidden Upgrade Cost'));
     svg2.appendChild(svgNS('rect', { x: pad.l + 195, y: 8, width: 10, height: 10, rx: 2, fill: '#22d3ee' }));
     svg2.appendChild(svgNS('text', { x: pad.l + 210, y: 17, fill: '#e6edf7', 'font-size': 11.5 }, 'Physics-Aware Hybrid MILP Cost'));
+
+    // Frontier Flux Trace table
+    if (B.flux_trace_benchmarks) {
+      document.getElementById('flux-trace-tbody').innerHTML = B.flux_trace_benchmarks.map(r => `<tr>
+        <td><strong>${r.trace_label}</strong></td>
+        <td class="num c-danger">${r.flux_broken_circuits}/${r.flux_total_circuits} (${r.flux_broken_rate_pct.toFixed(1)}%)</td>
+        <td class="num c-eps">${r.flux_effective_throughput_no_upgrade_pct.toFixed(1)}%</td>
+        <td class="num">$${(r.flux_hidden_upgrade_cost_usd/1e6).toFixed(2)}M</td>
+        <td class="num c-good"><strong>${r.physics_strict_throughput_pct.toFixed(1)}%</strong> ($0 upg)</td>
+        <td class="num c-dlc"><strong>${r.upgrade_cost_savings_pct.toFixed(0)}%</strong></td>
+      </tr>`).join('');
+    }
 
     // MILP table
     document.getElementById('milp-tbody').innerHTML = data.map(d => `<tr>

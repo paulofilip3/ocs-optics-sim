@@ -9,6 +9,7 @@ from .catalog import DEFAULT_FIBER_SMF, DEFAULT_SWITCHES, DEFAULT_TRANSCEIVERS
 from .economics import evaluate_architecture, optimize_warm_spare_fraction
 from .models import ClusterConfig, FiberSpec, SwitchSpec, TransceiverSpec
 from .topology_optimizer import optimize_physics_aware_topology
+from .workload_traces import benchmark_flux_physical_degradation
 
 
 def generate_benchmark_suite(
@@ -103,6 +104,20 @@ def generate_benchmark_suite(
         )
         milp_sweep.append(asdict(res))
 
+    # 7. Frontier AI Workload Traces (Dense 3D LLM, DeepSeek-V3 MoE Training, 5T MoE Decode)
+    flux_trace_benchmarks = benchmark_flux_physical_degradation(
+        config,
+        dlc_sw,
+        fiber,
+        base_tx=tx_fr4,
+        upgrade_tx=tx_lr8,
+        il_mean_db=3.6,
+        il_std_db=0.55,
+        num_pods=20,
+        ports_per_pod=6,
+        seed=config.seed,
+    )
+
     return {
         "config": asdict(config),
         "baseline": baseline,
@@ -111,4 +126,5 @@ def generate_benchmark_suite(
         "upgrade_sweep": upgrade_sweep,
         "warm_spare_sweep": warm_spare_sweep,
         "milp_topology_sweep": milp_sweep,
+        "flux_trace_benchmarks": flux_trace_benchmarks,
     }
