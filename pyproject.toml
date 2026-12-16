@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocs-optics-sim"
+version = "1.0.0"
+description = "Physical-layer optical-budget, Monte Carlo fault-recovery, MILP topology optimization, and 3-year TCO co-simulator for AI clusters with Digital Liquid Crystal (DLC) Optical Circuit Switches"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Paulo Filipe", email = "paulofilip3@users.noreply.github.com"}]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.14",
+]
+keywords = ["photonics", "optical-circuit-switch", "ai-datacenter", "dlc-ocs", "silicon-photonics", "inp", "tco", "milp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Homepage = "https://paulofilip3.github.io/ocs-optics-sim/"
+Repository = "https://github.com/paulofilip3/ocs-optics-sim"
+Issues = "https://github.com/paulofilip3/ocs-optics-sim/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+ocs-sim = "ocs_optics_sim.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
