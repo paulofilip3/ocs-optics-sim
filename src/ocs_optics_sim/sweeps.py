@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import asdict, replace
+from pathlib import Path
 from typing import Any
 
 from .catalog import DEFAULT_FIBER_SMF, DEFAULT_SWITCHES, DEFAULT_TRANSCEIVERS
 from .economics import evaluate_architecture, optimize_warm_spare_fraction
+from .ml_gnn_controller import train_and_benchmark_gnn_controller
+from .ml_predictive_failover import train_and_benchmark_predictive_failover
 from .models import ClusterConfig, FiberSpec, SwitchSpec, TransceiverSpec
 from .topology_optimizer import optimize_physics_aware_topology
 from .workload_traces import benchmark_flux_physical_degradation
@@ -19,6 +22,8 @@ def generate_benchmark_suite(
     transceivers: tuple[TransceiverSpec, ...] = DEFAULT_TRANSCEIVERS,
     *,
     trials: int = 1500,
+    include_ml: bool = False,
+    models_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Run all baseline, sensitivity, Pareto, warm-spare, and MILP topology benchmarks."""
     # 1. Baseline 3-way comparison (DLC OCS vs 3D-MEMS vs EPS)
@@ -118,7 +123,7 @@ def generate_benchmark_suite(
         seed=config.seed,
     )
 
-    return {
+    result: dict[str, Any] = {
         "config": asdict(config),
         "baseline": baseline,
         "il_sweep": il_sweep,
@@ -128,3 +133,26 @@ def generate_benchmark_suite(
         "milp_topology_sweep": milp_sweep,
         "flux_trace_benchmarks": flux_trace_benchmarks,
     }
+
+    if include_ml:
+        gnn_path = (models_dir / "edge_gnn_v2.npz") if models_dir is not None else None
+        dom_path = (models_dir / "dom_hazard_v2.npz") if models_dir is not None else None
+        gnn_bench = train_and_benchmark_gnn_controller(
+            config,
+            n_train=64,
+            n_test=20,
+            epochs=90,
+            seed=config.seed,
+            save_weights_path=gnn_path,
+        )
+        dom_bench = train_and_benchmark_predictive_failover(
+            config,
+            n_sequences=2800,
+            epochs=75,
+            seed=config.seed,
+            save_weights_path=dom_path,
+        )
+        result["ml_gnn_benchmark"] = asdict(gnn_bench)
+        result["ml_predictive_failover"] = asdict(dom_bench)
+
+    return result

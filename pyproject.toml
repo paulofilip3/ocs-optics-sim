@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ocs-optics-sim"
-version = "1.0.0"
-description = "Physical-layer optical-budget, Monte Carlo fault-recovery, MILP topology optimization, and 3-year TCO co-simulator for AI clusters with Digital Liquid Crystal (DLC) Optical Circuit Switches"
+version = "2.0.0"
+description = "Physical-layer optical-budget, Monte Carlo fault-recovery, MILP/Edge-GNN topology optimization, predictive DOM failover, and 3-year TCO co-simulator for AI clusters with DLC OCS"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Paulo Filipe", email = "paulofilip3@users.noreply.github.com"}]
 requires-python = ">=3.11"
 dependencies = [
+    "jax>=0.4.30",
     "numpy>=2.0",
     "scipy>=1.14",
 ]
