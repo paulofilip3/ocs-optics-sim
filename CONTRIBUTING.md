@@ -1,19 +1,9 @@
-# Contributing to `ocs-optics-sim`
+# Contributing
 
-We welcome contributions from optical networking engineers, datacenter architects, OCP OCS contributors, and researchers.
+The most useful contribution is a data sheet: a module or switch with a published **maximum** loss.
 
-## High-Value Contributions
-- **Vendor Hardware Profiles:** Add validated JSON profiles under `configs/profiles/` for additional transceivers (400G/800G/1.6T/3.2T, LPO, CPO), hollow-core fiber links, or OCS technologies (DLC, 3D-MEMS, piezoelectric, PIC).
-- **Collective Workload Traces:** Add real or Chakra/ASTRA-sim-derived communication demand matrices (`topology_optimizer.py`).
-- **Physical-Layer Refinements:** Model wavelength-dependent dispersion, polarization mode dispersion (PMD), or optical amplification (EDFA/SOA) for multi-hop scale-across DCI topologies.
+1. Add it to `src/ocs_optics_sim/catalog.py` with a public link to the document.
+2. Run `ocs-sim --export docs/data/catalog.json` so the web page matches.
+3. Run `pytest`.
 
-## Development Workflow
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-pytest -v
-ocs-sim --config configs/baseline_cluster.json --export-benchmarks docs/data/benchmarks.json
-```
-
-All pull requests must pass `pytest` and preserve exact loss-conservation and deterministic-seed invariants.
+Please do not add estimated values. Leave a field as `None` if the vendor does not publish it.

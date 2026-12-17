@@ -1,92 +1,49 @@
-"""CLI entrypoint for DLC OCS vs. 3D-MEMS vs. Electrical Spine simulation & benchmark export."""
+"""Command line: print the link-budget table, or export the catalogue used by the web page."""
 
 from __future__ import annotations
 
 import argparse
 import json
 from dataclasses import asdict
-from pathlib import Path
+from pathlib import Path as FilePath
 
-from .catalog import DEFAULT_FIBER_SMF, DEFAULT_SWITCHES, DEFAULT_TRANSCEIVERS
-from .economics import ArchitectureEvaluation, evaluate_architecture
-from .models import ClusterConfig, WorkloadMix
-from .sweeps import generate_benchmark_suite
+from . import catalog
+from .budget import Path, margin_db, switch_allowance_db
 
 
-def load_config(path: Path) -> ClusterConfig:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if "workload" in data and isinstance(data["workload"], dict):
-        data["workload"] = WorkloadMix(**data["workload"])
-    return ClusterConfig(**data)
-
-
-def format_markdown(config: ClusterConfig, results: list[ArchitectureEvaluation]) -> str:
-    lines = [
-        f"# OCS Physical-Layer, Monte Carlo & TCO Simulation: `{config.name}`",
-        "",
-        f"- **Cluster:** {config.num_gpus:,} GPUs @ {config.link_rate_gbps}G scale-out "
-        f"({config.avg_fiber_length_km} km SMF, {config.num_patch_connectors} connectors, "
-        f"{config.horizon_years:.0f}-yr horizon, {config.line_rate_upgrades_in_horizon} upgrade cycle, "
-        f"{config.monte_carlo_trials:,} Monte Carlo trials)",
-        "",
-        "| Architecture | Selected Transceiver | Path Loss (dB) | Margin (dB) | Spine Qty | Network Power (MW) | 3-Yr Network TCO ($M) | Mean Goodput (P05–P95) | Net Value ($M) |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for r in results:
-        mc = r.monte_carlo
-        lines.append(
-            f"| {r.switch.name} | {r.link_budget.transceiver.name} "
-            f"| {r.link_budget.total_loss_db:.2f} | {r.link_budget.residual_margin_db:.2f} "
-            f"| {mc.num_spine_switches} | {r.network_power_mw:.2f} "
-            f"| ${r.total_network_tco_usd / 1e6:,.1f}M "
-            f"| {mc.mean_goodput * 100:.2f}% ({mc.p05_goodput * 100:.2f}–{mc.p95_goodput * 100:.2f}%) "
-            f"| ${r.net_economic_value_usd / 1e6:,.1f}M |"
-        )
-    return "\n".join(lines)
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Simulate DLC OCS vs. 3D-MEMS vs. Electrical AI cluster fabrics."
+def export() -> dict:
+    return dict(
+        modules={k: asdict(v) for k, v in catalog.MODULES.items()},
+        switches={k: asdict(v) for k, v in catalog.SWITCHES.items()},
+        defaults=dict(fibre_db_per_km=catalog.FIBRE_DB_PER_KM, connection_db=catalog.CONNECTION_DB,
+                      circulator_db=catalog.CIRCULATOR_DB, circulator_source=catalog.CIRCULATOR_SOURCE),
     )
-    parser.add_argument("--config", type=Path, required=True, help="Path to cluster config JSON.")
-    parser.add_argument(
-        "--json", action="store_true", dest="as_json", help="Output baseline JSON instead of Markdown."
-    )
-    parser.add_argument(
-        "--export-benchmarks",
-        type=Path,
-        default=None,
-        help="Run full sensitivity/Pareto/MILP benchmark suite and write JSON to this path.",
-    )
-    args = parser.parse_args(argv)
 
-    config = load_config(args.config)
 
-    if args.export_benchmarks is not None:
-        models_dir = args.export_benchmarks.resolve().parents[1] / "models"
-        if args.export_benchmarks.parent.name == "data":
-            models_dir = args.export_benchmarks.resolve().parents[2] / "models"
-        suite = generate_benchmark_suite(config, include_ml=True, models_dir=models_dir)
-        args.export_benchmarks.parent.mkdir(parents=True, exist_ok=True)
-        payload = json.dumps(suite, indent=2)
-        args.export_benchmarks.write_text(payload, encoding="utf-8")
-        js_path = args.export_benchmarks.with_suffix(".js")
-        js_path.write_text(f"window.OCS_BENCHMARKS = {payload};\n", encoding="utf-8")
-        print(f"Exported full benchmark suite (incl. v2.0 ML models) to {args.export_benchmarks} and {js_path}")
-        return 0
-
-    results = [
-        evaluate_architecture(config, sw, DEFAULT_FIBER_SMF, DEFAULT_TRANSCEIVERS)
-        for sw in DEFAULT_SWITCHES.values()
-    ]
-
-    if args.as_json:
-        print(json.dumps([asdict(r) for r in results], indent=2))
-    else:
-        print(format_markdown(config, results))
-    return 0
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="ocs-sim", description=__doc__)
+    p.add_argument("--fibre-km", type=float, default=0.3)
+    p.add_argument("--connections", type=int, default=2, help="mated connector pairs outside the switch")
+    p.add_argument("--switches", type=int, default=1, help="optical switches in series")
+    p.add_argument("--bidirectional", action="store_true", help="one fibre per pair, with circulators")
+    p.add_argument("--export", metavar="FILE", help="write the catalogue as JSON and exit")
+    a = p.parse_args(argv)
+    if a.export:
+        FilePath(a.export).write_text(json.dumps(export(), indent=1) + "\n")
+        return
+    path = Path(a.fibre_km, a.connections, a.switches, a.bidirectional)
+    names = list(catalog.SWITCHES)
+    print(f"Loss outside the switches: {path.passive_db:.2f} dB. Margins in dB (worst case / typical).\n")
+    print(f"{'module':<13}{'allowed/switch':>15}" + "".join(f"{n:>17}" for n in names))
+    for key, m in catalog.MODULES.items():
+        cells = []
+        for n in names:
+            s = catalog.SWITCHES[n]
+            f = lambda v: "n/a" if v is None else f"{margin_db(m, path, v):+.1f}"
+            cells.append(f"{f(s.loss_max_db)} / {f(s.loss_typ_db)}")
+        reach = "" if a.fibre_km <= m.reach_km else "  (beyond module reach)"
+        print(f"{key:<13}{switch_allowance_db(m, path):>15.2f}" + "".join(f"{c:>17}" for c in cells) + reach)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

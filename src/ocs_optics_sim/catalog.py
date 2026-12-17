@@ -1,254 +1,59 @@
-"""Public-range engineering presets for 800G, 1.6T, and 3.2T optics, fibers, and spine switches.
+"""Published specifications only. Each entry links to the document the numbers came from."""
 
-Note: Values reflect publicly reported IEEE 802.3 / OCP / LightCounting industry ballpark ranges
-for reproducible modeling and sensitivity analysis. Users should supply vendor-specific JSON
-profiles for confidential internal evaluations.
-"""
+from __future__ import annotations
 
-from .models import FiberSpec, SwitchSpec, TransceiverSpec
+from dataclasses import dataclass
 
-DEFAULT_FIBER_SMF = FiberSpec(
-    name="Standard SMF-28 (1310 nm O-band)",
-    fiber_type="smf",
-    attenuation_db_per_km=0.35,
-    connector_loss_db=0.30,
-    propagation_ns_per_m=5.0,
-)
+_DF = "https://grouper.ieee.org/groups/802/3/df/public/22_05/22_0602/welch_3df_01b_220602.pdf"
+_LR = "https://100glambda.com/specifications/send/2-specifications/10-400g-lr4-10-technical-spec-rev1-0"
+_PAL = "https://arxiv.org/abs/2208.10041"
 
-DEFAULT_FIBER_HCF = FiberSpec(
-    name="Hollow-Core Fiber (HC-NANF)",
-    fiber_type="hcf",
-    attenuation_db_per_km=0.18,
-    connector_loss_db=0.45,
-    propagation_ns_per_m=3.34,
-)
 
-DEFAULT_FIBER_MMF = FiberSpec(
-    name="OM4 Multi-Mode Fiber (850 nm)",
-    fiber_type="mmf",
-    attenuation_db_per_km=2.50,
-    connector_loss_db=0.35,
-    propagation_ns_per_m=5.0,
-)
+@dataclass(frozen=True)
+class Module:
+    """channel_loss_db: maximum loss allowed between the two modules, everything included."""
 
-DEFAULT_TRANSCEIVERS: tuple[TransceiverSpec, ...] = (
-    # --- 800G Generation (100G/lane) ---
-    TransceiverSpec(
-        name="800G-SR8 (GaAs VCSEL, MMF)",
-        rate_gbps=800,
-        laser_tech="gaas_vcsel",
-        fiber_type="mmf",
-        max_reach_km=0.05,
-        optical_power_budget_db=2.8,
-        dispersion_penalty_db_per_km=1.0,
-        power_w=13.5,
-        unit_price_usd=480.0,
-        annual_failure_rate=0.007,
-    ),
-    TransceiverSpec(
-        name="800G-DR8 (InP CW + SiPh, 500m SMF)",
-        rate_gbps=800,
-        laser_tech="siph_cw_inp",
-        fiber_type="smf",
-        max_reach_km=0.5,
-        optical_power_budget_db=4.8,
-        dispersion_penalty_db_per_km=0.20,
-        power_w=15.0,
-        unit_price_usd=650.0,
-        annual_failure_rate=0.009,
-    ),
-    TransceiverSpec(
-        name="800G-2xFR4 (InP EML, 2km SMF)",
-        rate_gbps=800,
-        laser_tech="inp_eml",
-        fiber_type="smf",
-        max_reach_km=2.0,
-        optical_power_budget_db=7.2,
-        dispersion_penalty_db_per_km=0.15,
-        power_w=16.5,
-        unit_price_usd=820.0,
-        annual_failure_rate=0.010,
-    ),
-    TransceiverSpec(
-        name="800G-LR8 (InP EML, 10km SMF)",
-        rate_gbps=800,
-        laser_tech="inp_eml",
-        fiber_type="smf",
-        max_reach_km=10.0,
-        optical_power_budget_db=10.0,
-        dispersion_penalty_db_per_km=0.12,
-        power_w=18.0,
-        unit_price_usd=1150.0,
-        annual_failure_rate=0.011,
-    ),
-    TransceiverSpec(
-        name="800G-ZR+ (Coherent InP/SiPh)",
-        rate_gbps=800,
-        laser_tech="coherent_inp_siph",
-        fiber_type="smf",
-        max_reach_km=120.0,
-        optical_power_budget_db=20.0,
-        dispersion_penalty_db_per_km=0.02,
-        power_w=24.0,
-        unit_price_usd=2400.0,
-        annual_failure_rate=0.013,
-    ),
-    # --- 1.6T Generation (200G/lane) ---
-    TransceiverSpec(
-        name="1.6T-SR8 (GaAs VCSEL, MMF)",
-        rate_gbps=1600,
-        laser_tech="gaas_vcsel",
-        fiber_type="mmf",
-        max_reach_km=0.05,
-        optical_power_budget_db=2.5,
-        dispersion_penalty_db_per_km=1.5,
-        power_w=20.0,
-        unit_price_usd=950.0,
-        annual_failure_rate=0.008,
-    ),
-    TransceiverSpec(
-        name="1.6T-DR8 (InP CW + SiPh, 500m SMF)",
-        rate_gbps=1600,
-        laser_tech="siph_cw_inp",
-        fiber_type="smf",
-        max_reach_km=0.5,
-        optical_power_budget_db=4.5,
-        dispersion_penalty_db_per_km=0.30,
-        power_w=24.0,
-        unit_price_usd=1350.0,
-        annual_failure_rate=0.010,
-    ),
-    TransceiverSpec(
-        name="1.6T-2xFR4 (InP EML, 2km SMF)",
-        rate_gbps=1600,
-        laser_tech="inp_eml",
-        fiber_type="smf",
-        max_reach_km=2.0,
-        optical_power_budget_db=6.8,
-        dispersion_penalty_db_per_km=0.22,
-        power_w=26.0,
-        unit_price_usd=1650.0,
-        annual_failure_rate=0.011,
-    ),
-    TransceiverSpec(
-        name="1.6T-LR8 (InP EML, 10km SMF)",
-        rate_gbps=1600,
-        laser_tech="inp_eml",
-        fiber_type="smf",
-        max_reach_km=10.0,
-        optical_power_budget_db=9.5,
-        dispersion_penalty_db_per_km=0.18,
-        power_w=28.0,
-        unit_price_usd=2150.0,
-        annual_failure_rate=0.012,
-    ),
-    TransceiverSpec(
-        name="1.6T-ZR+ (Coherent InP/SiPh)",
-        rate_gbps=1600,
-        laser_tech="coherent_inp_siph",
-        fiber_type="smf",
-        max_reach_km=80.0,
-        optical_power_budget_db=18.0,
-        dispersion_penalty_db_per_km=0.03,
-        power_w=34.0,
-        unit_price_usd=3600.0,
-        annual_failure_rate=0.014,
-    ),
-    # --- 3.2T Generation (400G/lane, emerging) ---
-    TransceiverSpec(
-        name="3.2T-DR8 (InP CW + SiPh, 500m SMF)",
-        rate_gbps=3200,
-        laser_tech="siph_cw_inp",
-        fiber_type="smf",
-        max_reach_km=0.5,
-        optical_power_budget_db=4.2,
-        dispersion_penalty_db_per_km=0.45,
-        power_w=36.0,
-        unit_price_usd=2450.0,
-        annual_failure_rate=0.012,
-    ),
-    TransceiverSpec(
-        name="3.2T-FR8 (InP EML/MZ, 2km SMF)",
-        rate_gbps=3200,
-        laser_tech="inp_eml",
-        fiber_type="smf",
-        max_reach_km=2.0,
-        optical_power_budget_db=6.5,
-        dispersion_penalty_db_per_km=0.30,
-        power_w=40.0,
-        unit_price_usd=2950.0,
-        annual_failure_rate=0.013,
-    ),
-    TransceiverSpec(
-        name="3.2T-LR8 (InP EML/MZ + SOA, 10km SMF)",
-        rate_gbps=3200,
-        laser_tech="inp_eml",
-        fiber_type="smf",
-        max_reach_km=10.0,
-        optical_power_budget_db=9.2,
-        dispersion_penalty_db_per_km=0.25,
-        power_w=44.0,
-        unit_price_usd=3800.0,
-        annual_failure_rate=0.014,
-    ),
-    TransceiverSpec(
-        name="3.2T-ZR+ (Coherent InP/SiPh)",
-        rate_gbps=3200,
-        laser_tech="coherent_inp_siph",
-        fiber_type="smf",
-        max_reach_km=80.0,
-        optical_power_budget_db=17.5,
-        dispersion_penalty_db_per_km=0.04,
-        power_w=50.0,
-        unit_price_usd=5800.0,
-        annual_failure_rate=0.016,
-    ),
-)
+    name: str
+    channel_loss_db: float
+    reach_km: float
+    fibre_pairs: int
+    status: str
+    source: str
 
-DEFAULT_SWITCHES: dict[str, SwitchSpec] = {
-    "ocs_dlc": SwitchSpec(
-        name="Digital Liquid Crystal (DLC) OCS 320x320",
-        kind="ocs_dlc",
-        radix_ports=320,
-        insertion_loss_db=3.0,
-        insertion_loss_std_db=0.35,
-        pdl_db=0.30,
-        uniformity_penalty_db=0.50,
-        reconfig_time_ms=15.0,
-        power_w_per_chassis=150.0,
-        chassis_price_usd=110_000.0,
-        annual_failure_rate=0.005,  # Solid-state LCOS/DLC, no moving mirrors
-        rate_transparent=True,
-        requires_spine_transceivers=False,
-    ),
-    "ocs_mems": SwitchSpec(
-        name="3D-MEMS OCS 320x320",
-        kind="ocs_mems",
-        radix_ports=320,
-        insertion_loss_db=2.2,
-        insertion_loss_std_db=0.45,
-        pdl_db=0.25,
-        uniformity_penalty_db=0.60,
-        reconfig_time_ms=25.0,
-        power_w_per_chassis=120.0,
-        chassis_price_usd=135_000.0,
-        annual_failure_rate=0.022,  # Mechanical mirror actuators, vibration/calibration sensitivity
-        rate_transparent=True,
-        requires_spine_transceivers=False,
-    ),
-    "eps_spine": SwitchSpec(
-        name="Electrical Packet Spine (102.4T / 64x1.6T)",
-        kind="eps",
-        radix_ports=64,
-        insertion_loss_db=0.0,
-        insertion_loss_std_db=0.0,
-        pdl_db=0.0,
-        uniformity_penalty_db=0.0,
-        reconfig_time_ms=0.001,
-        power_w_per_chassis=1800.0,
-        chassis_price_usd=95_000.0,
-        annual_failure_rate=0.025,
-        rate_transparent=False,
-        requires_spine_transceivers=True,
-    ),
+
+@dataclass(frozen=True)
+class Switch:
+    """loss_max_db is the specified maximum. None where the vendor publishes only a typical value."""
+
+    name: str
+    ports: int | None
+    loss_typ_db: float | None
+    loss_max_db: float | None
+    source: str
+
+
+MODULES = {
+    "800G-DR4": Module("800GBASE-DR4", 3.0, 0.5, 4, "IEEE 802.3df proposal, June 2022", _DF),
+    "1.6T-DR8": Module("1.6TBASE-DR8", 3.0, 0.5, 8, "IEEE 802.3df proposal, June 2022", _DF),
+    "800G-DR4-2": Module("800GBASE-DR4-2", 4.0, 2.0, 4, "IEEE 802.3df proposal, June 2022", _DF),
+    "1.6T-DR8-2": Module("1.6TBASE-DR8-2", 4.0, 2.0, 8, "IEEE 802.3df proposal, June 2022", _DF),
+    "800G-FR4": Module("800GBASE-FR4", 4.0, 2.0, 1, "IEEE 802.3df proposal, June 2022", _DF),
+    "400G-LR4-10": Module("400G-LR4-10", 6.3, 10.0, 1, "100G Lambda MSA, draft 1.0 text", _LR),
 }
+
+SWITCHES = {
+    "palomar": Switch("Google Palomar (MEMS, in-house)", 136, None, 2.0, _PAL),
+    "lumentum-r300": Switch("Lumentum R300 (MEMS)", 300, 1.5, 3.0,
+                            "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/2026/0705/Documents/05-Session1-Amjad.pdf"),
+    "calient-s320": Switch("Calient S-Series (MEMS)", 320, 1.5, 3.0, 
+                           "https://www.calient.net/wp-content/uploads/2022/06/Datasheet_Calients-Optical-Circuit-Switches.pdf"),
+    "molex": Switch("Molex high-radix OCS", None, 3.0, None,
+                    "https://www.molex.com/en-us/blog/optical-circuit-switching-for-ai-data-centers"),
+}
+
+# Cabled-fibre attenuation and connection allocation: 400G-LR4-10 specification, sections 5.1 and 5.2.1
+FIBRE_DB_PER_KM = 0.47
+CONNECTION_DB = 0.5
+# One pass through an O-band circulator (AFL data sheet); a bidirectional link has one at each end
+CIRCULATOR_DB = 0.6
+CIRCULATOR_SOURCE = "https://afl-delivery.stylelabs.cloud/api/public/content/Optical-Circulators?v=64648d14"

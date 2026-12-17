@@ -24,4 +24,4 @@ jobs:
       - name: Run pytest suite
         run: pytest -v
       - name: Smoke-test CLI
-        run: ocs-sim --config configs/baseline_cluster.json
+        run: ocs-sim --fibre-km 0.3 --connections 2

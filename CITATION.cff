@@ -1,24 +1,18 @@
 cff-version: 1.2.0
-message: "If you use ocs-optics-sim or its optical-budget-constrained MILP benchmarks in research, whitepapers, or OCP contributions, please cite it as below."
+message: "If you use this software, please cite it as below."
 type: software
-title: "ocs-optics-sim: Physical-Layer Optical-Budget, Monte Carlo Fault-Recovery, and MILP Topology Co-Simulator for AI Clusters with Optical Circuit Switches"
+title: "ocs-optics-sim: worst-case link budgets for optical circuit switches"
 authors:
   - family-names: "Filipe"
     given-names: "Paulo"
     alias: "paulofilip3"
-version: "2.0.0"
+version: "3.0.0"
 date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/paulofilip3/ocs-optics-sim"
 url: "https://paulofilip3.github.io/ocs-optics-sim/"
 keywords:
   - optical-circuit-switch
-  - digital-liquid-crystal
+  - optical-link-budget
   - ai-datacenter
   - photonics
-  - indium-phosphide
-  - silicon-photonics
-  - optical-link-budget
-  - milp
-  - monte-carlo
-  - open-compute-project

@@ -1,0 +1,88 @@
+{
+ "modules": {
+  "800G-DR4": {
+   "name": "800GBASE-DR4",
+   "channel_loss_db": 3.0,
+   "reach_km": 0.5,
+   "fibre_pairs": 4,
+   "status": "IEEE 802.3df proposal, June 2022",
+   "source": "https://grouper.ieee.org/groups/802/3/df/public/22_05/22_0602/welch_3df_01b_220602.pdf"
+  },
+  "1.6T-DR8": {
+   "name": "1.6TBASE-DR8",
+   "channel_loss_db": 3.0,
+   "reach_km": 0.5,
+   "fibre_pairs": 8,
+   "status": "IEEE 802.3df proposal, June 2022",
+   "source": "https://grouper.ieee.org/groups/802/3/df/public/22_05/22_0602/welch_3df_01b_220602.pdf"
+  },
+  "800G-DR4-2": {
+   "name": "800GBASE-DR4-2",
+   "channel_loss_db": 4.0,
+   "reach_km": 2.0,
+   "fibre_pairs": 4,
+   "status": "IEEE 802.3df proposal, June 2022",
+   "source": "https://grouper.ieee.org/groups/802/3/df/public/22_05/22_0602/welch_3df_01b_220602.pdf"
+  },
+  "1.6T-DR8-2": {
+   "name": "1.6TBASE-DR8-2",
+   "channel_loss_db": 4.0,
+   "reach_km": 2.0,
+   "fibre_pairs": 8,
+   "status": "IEEE 802.3df proposal, June 2022",
+   "source": "https://grouper.ieee.org/groups/802/3/df/public/22_05/22_0602/welch_3df_01b_220602.pdf"
+  },
+  "800G-FR4": {
+   "name": "800GBASE-FR4",
+   "channel_loss_db": 4.0,
+   "reach_km": 2.0,
+   "fibre_pairs": 1,
+   "status": "IEEE 802.3df proposal, June 2022",
+   "source": "https://grouper.ieee.org/groups/802/3/df/public/22_05/22_0602/welch_3df_01b_220602.pdf"
+  },
+  "400G-LR4-10": {
+   "name": "400G-LR4-10",
+   "channel_loss_db": 6.3,
+   "reach_km": 10.0,
+   "fibre_pairs": 1,
+   "status": "100G Lambda MSA, draft 1.0 text",
+   "source": "https://100glambda.com/specifications/send/2-specifications/10-400g-lr4-10-technical-spec-rev1-0"
+  }
+ },
+ "switches": {
+  "palomar": {
+   "name": "Google Palomar (MEMS, in-house)",
+   "ports": 136,
+   "loss_typ_db": null,
+   "loss_max_db": 2.0,
+   "source": "https://arxiv.org/abs/2208.10041"
+  },
+  "lumentum-r300": {
+   "name": "Lumentum R300 (MEMS)",
+   "ports": 300,
+   "loss_typ_db": 1.5,
+   "loss_max_db": 3.0,
+   "source": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/2026/0705/Documents/05-Session1-Amjad.pdf"
+  },
+  "calient-s320": {
+   "name": "Calient S-Series (MEMS)",
+   "ports": 320,
+   "loss_typ_db": 1.5,
+   "loss_max_db": 3.0,
+   "source": "https://www.calient.net/wp-content/uploads/2022/06/Datasheet_Calients-Optical-Circuit-Switches.pdf"
+  },
+  "molex": {
+   "name": "Molex high-radix OCS",
+   "ports": null,
+   "loss_typ_db": 3.0,
+   "loss_max_db": null,
+   "source": "https://www.molex.com/en-us/blog/optical-circuit-switching-for-ai-data-centers"
+  }
+ },
+ "defaults": {
+  "fibre_db_per_km": 0.47,
+  "connection_db": 0.5,
+  "circulator_db": 0.6,
+  "circulator_source": "https://afl-delivery.stylelabs.cloud/api/public/content/Optical-Circulators?v=64648d14"
+ }
+}
